@@ -1,0 +1,13 @@
+{
+  "open": "Abrir no celular",
+  "scan": "Aponte a câmera do celular para o código.",
+  "codeLabel": "QR code do endereço desta página",
+  "unreachable": "Esta página foi aberta por um endereço que só vale neste computador, e o endereço na rede local não foi informado.",
+  "insecure": "Sem HTTPS: no celular, localização, câmera, microfone e uso offline não funcionam.",
+  "tooLong": "O endereço é longo demais para um QR code.",
+  "linkLabel": "Endereço",
+  "copy": "Copiar",
+  "copied": "Endereço copiado.",
+  "selected": "Selecionado: copie pelo teclado.",
+  "invalid": "Isto não é um endereço válido."
+}

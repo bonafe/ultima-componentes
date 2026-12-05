@@ -1,0 +1,17 @@
+<link rel="stylesheet" href="./lan-qr.css">
+<details data-ref="details">
+    <summary>{{ t.open }}</summary>
+    <div class="panel">
+        <div class="code" data-ref="code" role="img"></div>
+        <div class="info" aria-live="polite">
+            <p data-ref="message"></p>
+            <div class="link">
+                <label for="link">{{ t.linkLabel }}</label>
+                <input id="link" type="url" inputmode="url" spellcheck="false" autocomplete="off" data-ref="link">
+                <button type="button" data-ref="copy">{{ t.copy }}</button>
+            </div>
+            <p data-ref="copied" role="status"></p>
+            <p class="warning" data-ref="warning"></p>
+        </div>
+    </div>
+</details>

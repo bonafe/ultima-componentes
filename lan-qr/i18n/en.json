@@ -1,0 +1,13 @@
+{
+  "open": "Open on your phone",
+  "scan": "Point your phone camera at the code.",
+  "codeLabel": "QR code of this page address",
+  "unreachable": "This page was opened with an address that only works on this computer, and the local network address is not available.",
+  "insecure": "No HTTPS: on the phone, location, camera, microphone and offline use will not work.",
+  "tooLong": "The address is too long for a QR code.",
+  "linkLabel": "Address",
+  "copy": "Copy",
+  "copied": "Address copied.",
+  "selected": "Selected: copy it with the keyboard.",
+  "invalid": "This is not a valid address."
+}

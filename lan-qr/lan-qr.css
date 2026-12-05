@@ -1,0 +1,23 @@
+:host { display: block; container-type: inline-size; font: inherit; color: inherit; }
+summary { cursor: pointer; padding-block: .6rem; }
+summary:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.panel { display: grid; gap: 1rem; justify-items: center; text-align: center; }
+/* Always black on white, in both themes: scanners need the contrast and the quiet zone. */
+.code { background: #fff; color: #000; inline-size: min(100%, 14rem); aspect-ratio: 1; border-radius: .5rem; }
+.code svg { display: block; inline-size: 100%; block-size: 100%; }
+.info { min-inline-size: 0; }
+.info p { margin-block: .4rem; }
+.info { inline-size: 100%; }
+.link { display: flex; flex-wrap: wrap; gap: .5rem; }
+.link label { flex-basis: 100%; }
+input { flex: 1 1 12rem; min-inline-size: 0; font: inherit; }
+button { font: inherit; }
+.warning { font-size: .875em; }
+[hidden] { display: none !important; }
+@container (min-width: 30rem) {
+    .panel { grid-template-columns: 14rem 1fr; justify-items: start; align-items: center; text-align: start; }
+}
+@media (pointer: coarse) {
+    summary, input, button { min-block-size: 44px; box-sizing: border-box; }
+    input { font-size: max(1rem, 16px); }
+}
