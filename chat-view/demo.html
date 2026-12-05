@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chat-view</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:30rem;margin:2rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>chat-view</h1>
+<div id="here"></div>
+<script type="module">
+import './chat-view.js';
+const here = document.getElementById('here');
+const messages = [], listeners = new Set();
+const view = document.createElement('chat-view');
+view.style.height = '20rem';
+view.source = { messages, me: { id: 'eu', name: 'Eu' }, canWrite: true, available: () => true, hasMore: false, lastRead: null, mentionsMe: () => false, markRead() {},
+    ready: Promise.resolve(), onChange: fn => { listeners.add(fn); return () => listeners.delete(fn); },
+    send(body) { messages.push({ id: String(messages.length), seq: messages.length, author: this.me, body, createdAt: new Date().toISOString() }); listeners.forEach(fn => fn()); }, edit() {}, remove() {} };
+here.append(view);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>video-tile</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:30rem;margin:2rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>video-tile</h1>
+<div id="here"></div>
+<script type="module">
+import { createTile, paintTile } from './video-tile.js';
+const here = document.getElementById('here');
+const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = './video-tile.css'; document.head.append(style);
+const person = { self: false, mic: true, cam: false, stream: null, user: { id: 'a', name: 'Ana' } };
+const tile = createTile(person); tile.element.style.height = '12rem'; here.append(tile.element); paintTile(tile, person);
+</script>
+</body>
+</html>

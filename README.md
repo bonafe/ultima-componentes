@@ -18,6 +18,10 @@ Módulos para a tela que hospeda janelas (funções, com textos em `i18n/` e CSS
 `float-window/` (`createFloatFrame`, `openPopout`, `openPip`), `window-bar/` (`buildCompactBar`, `buildSheet`) e
 `drop-targets/` (`dropTargetAt`, geometria pura).
 
+Chamada e conversa: `<transcript-view>` e `<chat-view>` (recebem uma `source`, descrita no topo do arquivo);
+`video-tile/` (`createTile`, `paintTile`), `audio-level/` (volume e anel de quem fala) e `self-view/` (a própria
+câmera e o microfone). Nenhum deles captura câmera ou microfone: o app entrega os fluxos.
+
 Todos precisam de `base/` e `vendor/ultima/`, mantendo a posição relativa.
 
 ## `<lan-qr>` e `serve.py`

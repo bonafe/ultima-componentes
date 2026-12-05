@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- `<transcript-view>`, `<chat-view>`, vídeo de pessoa, volume de quem fala e a própria câmera, vindos do `ultima-agora`.
+
 - Janela flutuante, janela separada/PiP, barra de janelas de celular e alvos de soltar, vindos do `ultima-agora`.
 
 - `<spectrum-bars>`, `<markdown-view>`, `<data-table>` e `<node-graph>`, vindos do `ultima-agora`, em `pt-BR` e `en`.

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>transcript-view</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:30rem;margin:2rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>transcript-view</h1>
+<div id="here"></div>
+<script type="module">
+import './transcript-view.js';
+const here = document.getElementById('here');
+const view = document.createElement('transcript-view');
+view.style.height = '20rem';
+view.source = { segments: [{ id: '1', author: { id: 'a', name: 'Ana' }, body: 'Bom dia.', createdAt: new Date().toISOString() }], me: { id: 'eu' }, pending: 0, hasMore: false, available: () => true, loadOlder() {}, export: () => 'Ana: Bom dia.', onChange: () => () => {} };
+here.append(view);
+</script>
+</body>
+</html>

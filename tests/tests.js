@@ -10,6 +10,11 @@ import { layoutGraph } from '../node-graph/layout.js';
 import { createFloatFrame } from '../float-window/float-frame.js';
 import { buildCompactBar } from '../window-bar/window-bar.js';
 import { zoneOf } from '../drop-targets/drop-targets.js';
+import '../transcript-view/transcript-view.js';
+import '../chat-view/chat-view.js';
+import { createTile, paintTile } from '../video-tile/video-tile.js';
+import { levelOf } from '../audio-level/audio-levels.js';
+import { createSelfView } from '../self-view/self-view.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -181,6 +186,35 @@ test('windows: float frame and compact bar speak the language of their place, an
     equal(bar.getAttribute('aria-label'), 'W');
     equal(zoneOf({ left: 0, top: 0, width: 100, height: 100 }, 10, 50), 'left');
     box.remove();
+});
+
+test('call pieces: a tile asks to open its person, silence has level zero, the self view hides when nothing is on', async () => {
+    const person = { self: false, mic: true, cam: false, stream: null, clientId: 3, user: { id: 'a', name: 'Ana' } };
+    const tile = createTile(person);
+    paintTile(tile, person);
+    let asked = null;
+    tile.element.addEventListener('open-person', e => { asked = e.detail; });
+    tile.open.click();
+    equal(asked.userId, 'a');
+    equal(tile.open.getAttribute('aria-label'), 'Abrir Ana em uma janela');
+    equal(levelOf(new Float32Array(64)), 0);
+    const view = createSelfView({ joined: false, participants: [] });
+    view.paint();
+    equal(view.element.hidden, true);
+});
+test('transcript and chat views: same keys in both languages, content never becomes markup', async () => {
+    for (const name of ['transcript-view', 'chat-view', 'video-tile', 'float-window', 'window-bar']) {
+        const [a, b] = await Promise.all(['pt-BR', 'en'].map(l => fetch(`../${name}/i18n/${l}.json`).then(r => r.json())));
+        equal(`${name}:${Object.keys(a).sort()}`, `${name}:${Object.keys(b).sort()}`);
+    }
+    const author = { id: 'a', name: 'Ana' }, createdAt = new Date().toISOString();
+    const common = { me: { id: 'me', name: 'Eu' }, hasMore: false, available: () => true, onChange: () => () => {} };
+    const said = await make('transcript-view', e => { e.source = { ...common, pending: 0, segments: [{ id: '1', author, body: '<img src=x>', createdAt }] }; });
+    equal(said.shadowRoot.querySelector('.segment p').textContent, '<img src=x>');
+    equal(said.shadowRoot.querySelector('img'), null);
+    const chat = await make('chat-view', e => { e.source = { ...common, canWrite: false, lastRead: null, ready: Promise.resolve(), mentionsMe: () => false, markRead() {}, messages: [{ id: '1', seq: 1, author, body: '**oi**', createdAt }] }; });
+    equal(chat.shadowRoot.querySelector('.body strong').textContent, 'oi');
+    equal(chat.shadowRoot.querySelector('#composer').hidden, true);
 });
 
 const lines = [];
