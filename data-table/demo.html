@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>data-table</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>&lt;data-table&gt;</h1>
+<data-table></data-table>
+<script type="module">
+import './data-table.js';
+const element = document.querySelector('data-table');
+element.table = { columns: [{ key: 'nome', title: 'Nome' }, { key: 'n', title: 'N' }], rows: [{ nome: 'Ana', n: 10 }, { nome: 'Bia', n: 2 }] };
+</script>
+</body>
+</html>

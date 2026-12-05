@@ -2,6 +2,20 @@
 
 Componentes Web reutilizáveis sobre o [UltimaJS](../ultima), sem build.
 
+## Componentes
+
+Cada um tem `demo.html`, textos em `pt-BR` e `en` (propriedade `texts` para trocar; idioma pelo `lang` do
+ancestral) e adapta-se à largura da própria caixa. Vieram do `ultima-agora`.
+
+| Elemento | Entra | Sai | Função pura |
+|---|---|---|---|
+| `<spectrum-bars>` | `values` (0..1) | – | `spectrum-bars/spectrum.js`: `spectrumBars` |
+| `<markdown-view>` | `source` | – | `markdown-view/markdown.js`: `renderMarkdown` |
+| `<data-table>` | `table` | `row-select` | `data-table/csv.js`: `parseCsv` |
+| `<node-graph>` | `graph`, atributo `layout` | `node-select` | `node-graph/layout.js`: `layoutGraph` |
+
+Todos precisam de `base/` e `vendor/ultima/`, mantendo a posição relativa.
+
 ## `<lan-qr>` e `serve.py`
 
 QR code da própria página, para abrir no celular. Em `localhost`, o componente pergunta o IP da rede ao

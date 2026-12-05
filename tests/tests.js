@@ -1,4 +1,12 @@
 import { reachableUrl } from '../lan-qr/lan-qr.js';
+import '../spectrum-bars/spectrum-bars.js';
+import '../markdown-view/markdown-view.js';
+import '../data-table/data-table.js';
+import '../node-graph/node-graph.js';
+import { spectrumBars } from '../spectrum-bars/spectrum.js';
+import { renderMarkdown } from '../markdown-view/markdown.js';
+import { parseCsv } from '../data-table/csv.js';
+import { layoutGraph } from '../node-graph/layout.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -78,6 +86,84 @@ test('server publishes the LAN origin and hides dot files', async () => {
     equal('origin' in body, true);
     equal((await fetch('/.gitignore')).status, 404); // exists in the repository
     equal((await fetch('/%2egitignore')).status, 404);
+});
+
+// ---- shared components ----
+export const COMPONENTS = ['spectrum-bars', 'markdown-view', 'data-table', 'node-graph'];
+
+async function make(tag, setup = () => {}, parent = document.getElementById('stage')) {
+    const element = document.createElement(tag);
+    setup(element);
+    parent.append(element);
+    await element.whenReady();
+    return element;
+}
+const until = async fn => { for (let i = 0; i < 200; i++) { if (fn()) return; await new Promise(r => setTimeout(r, 10)); } throw new Error('condition not met'); };
+const heard = (element, name) => new Promise(resolve => element.addEventListener(name, e => resolve(e.detail), { once: true }));
+
+test('every component has the same keys in both dictionaries', async () => {
+    for (const name of COMPONENTS) {
+        const [a, b] = await Promise.all(['pt-BR', 'en'].map(l => fetch(`../${name}/i18n/${l}.json`).then(r => r.json())));
+        equal(`${name}:${Object.keys(a).sort()}`, `${name}:${Object.keys(b).sort()}`);
+    }
+});
+test('every component declares itself a size container and fits a 320px box', async () => {
+    const box = document.createElement('div');
+    box.style.width = '320px';
+    document.getElementById('stage').append(box);
+    for (const name of COMPONENTS) {
+        const element = await make(name, () => {}, box);
+        equal(`${name}:${getComputedStyle(element).containerType}`, `${name}:inline-size`);
+        equal(`${name}:${element.getBoundingClientRect().width <= 320}`, `${name}:true`);
+    }
+    box.remove();
+});
+test('a language change and a text override are followed', async () => {
+    const box = document.createElement('div');
+    box.lang = 'en';
+    document.getElementById('stage').append(box);
+    const e = await make('data-table', () => {}, box);
+    const empty = () => e.shadowRoot.querySelector('#empty').textContent;
+    equal(empty(), 'No data.');
+    box.lang = 'pt-BR';
+    await until(() => empty() === 'Sem dados.');
+    e.texts = { empty: 'nada aqui' };
+    equal(empty(), 'nada aqui');
+    box.remove();
+});
+test('spectrum: higher sounds fill higher bars, silence none; the element draws one bar per value', async () => {
+    const tone = hz => Float32Array.from({ length: 512 }, (_, i) => Math.sin(2 * Math.PI * hz * i / 48000));
+    const loudest = v => v.indexOf(Math.max(...v));
+    equal(loudest(spectrumBars(tone(200), 48000)) < loudest(spectrumBars(tone(3000), 48000)), true);
+    equal(spectrumBars(new Float32Array(512), 48000).every(v => v === 0), true);
+    const e = await make('spectrum-bars');
+    e.values = [0, 1, 0.5];
+    equal([...e.shadowRoot.querySelectorAll('i')].map(i => i.style.height).join(), '8%,100%,54%');
+});
+test('markdown never turns input into markup', async () => {
+    equal(renderMarkdown('<img src=x onerror=alert(1)>').includes('<img'), false);
+    equal(renderMarkdown('[x](javascript:alert(1))').includes('href'), false);
+    const e = await make('markdown-view', e => { e.source = '# Oi'; });
+    equal(e.shadowRoot.querySelector('h1').textContent, 'Oi');
+});
+test('table: CSV, selection by keyboard and sorting by number', async () => {
+    const e = await make('data-table', e => { e.table = parseCsv('nome,n\n"a, b",10\nc,2'); });
+    const first = () => e.shadowRoot.querySelector('tbody tr td').textContent;
+    equal(first(), 'a, b');
+    e.shadowRoot.querySelector('th[data-key="n"]').click();
+    equal(first(), 'c');
+    const chosen = heard(e, 'row-select');
+    e.shadowRoot.querySelector('tbody tr').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    equal((await chosen).row.nome, 'c');
+});
+test('graph: deterministic layout and node selection', async () => {
+    const graph = { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c', label: 'C' }], edges: [{ from: 'a', to: 'b' }] };
+    equal(JSON.stringify([...layoutGraph(graph, 'force')]), JSON.stringify([...layoutGraph(graph, 'force')]));
+    const e = await make('node-graph', e => { e.graph = graph; });
+    const chosen = heard(e, 'node-select');
+    e.shadowRoot.querySelector('.node[data-id="c"]').dispatchEvent(new MouseEvent('click'));
+    equal((await chosen).label, 'C');
+    equal(e.selected, 'c');
 });
 
 const lines = [];

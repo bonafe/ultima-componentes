@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>node-graph</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>&lt;node-graph&gt;</h1>
+<node-graph></node-graph>
+<script type="module">
+import './node-graph.js';
+const element = document.querySelector('node-graph');
+element.style.cssText = 'display:block;height:20rem'; element.graph = { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }] };
+</script>
+</body>
+</html>

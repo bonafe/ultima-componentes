@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spectrum-bars</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>&lt;spectrum-bars&gt;</h1>
+<spectrum-bars></spectrum-bars>
+<script type="module">
+import './spectrum-bars.js';
+const element = document.querySelector('spectrum-bars');
+setInterval(() => { element.values = Array.from({ length: 5 }, Math.random); }, 150);
+</script>
+</body>
+</html>

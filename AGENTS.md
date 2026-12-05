@@ -48,6 +48,7 @@ Documentação e commits: português. Interface: pelos dicionários.
 ## Estrutura e comandos
 
 ```
+base/            classe comum (idioma, container) e construtor de DOM
 <componente>/    .js, .html, .css, i18n/, demo.html
 vendor/          UltimaJS e uqr, copiados
 tests/           testes de navegador; tests/run.sh

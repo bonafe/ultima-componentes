@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>markdown-view</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>&lt;markdown-view&gt;</h1>
+<markdown-view></markdown-view>
+<script type="module">
+import './markdown-view.js';
+const element = document.querySelector('markdown-view');
+element.source = '# Título\n\n**negrito**, *itálico* e uma [ligação](https://example.org).';
+</script>
+</body>
+</html>
