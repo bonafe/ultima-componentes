@@ -7,6 +7,9 @@ import { spectrumBars } from '../spectrum-bars/spectrum.js';
 import { renderMarkdown } from '../markdown-view/markdown.js';
 import { parseCsv } from '../data-table/csv.js';
 import { layoutGraph } from '../node-graph/layout.js';
+import { createFloatFrame } from '../float-window/float-frame.js';
+import { buildCompactBar } from '../window-bar/window-bar.js';
+import { zoneOf } from '../drop-targets/drop-targets.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -164,6 +167,20 @@ test('graph: deterministic layout and node selection', async () => {
     e.shadowRoot.querySelector('.node[data-id="c"]').dispatchEvent(new MouseEvent('click'));
     equal((await chosen).label, 'C');
     equal(e.selected, 'c');
+});
+
+test('windows: float frame and compact bar speak the language of their place, and drop targets are geometry', async () => {
+    const box = document.createElement('div');
+    box.lang = 'en';
+    box.style.cssText = 'position:relative;width:600px;height:400px';
+    document.getElementById('stage').append(box);
+    const frame = createFloatFrame({ layer: box, title: 'T', rect: { x: 10, y: 10, w: 300, h: 200 }, onDock() {}, onPopout() {} });
+    equal(box.querySelector('.float-btn').getAttribute('aria-label'), 'Open in another browser window');
+    frame.destroy();
+    const bar = buildCompactBar({ records: [{ id: 'a', label: 'A' }], active: 'a', activity: new Set(), onSelect() {}, onMore() {}, texts: { windows: 'W' } });
+    equal(bar.getAttribute('aria-label'), 'W');
+    equal(zoneOf({ left: 0, top: 0, width: 100, height: 100 }, 10, 50), 'left');
+    box.remove();
 });
 
 const lines = [];

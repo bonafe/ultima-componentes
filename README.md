@@ -14,6 +14,10 @@ ancestral) e adapta-se à largura da própria caixa. Vieram do `ultima-agora`.
 | `<data-table>` | `table` | `row-select` | `data-table/csv.js`: `parseCsv` |
 | `<node-graph>` | `graph`, atributo `layout` | `node-select` | `node-graph/layout.js`: `layoutGraph` |
 
+Módulos para a tela que hospeda janelas (funções, com textos em `i18n/` e CSS a ligar onde forem usados):
+`float-window/` (`createFloatFrame`, `openPopout`, `openPip`), `window-bar/` (`buildCompactBar`, `buildSheet`) e
+`drop-targets/` (`dropTargetAt`, geometria pura).
+
 Todos precisam de `base/` e `vendor/ultima/`, mantendo a posição relativa.
 
 ## `<lan-qr>` e `serve.py`

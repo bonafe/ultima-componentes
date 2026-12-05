@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Janela flutuante, janela separada/PiP, barra de janelas de celular e alvos de soltar, vindos do `ultima-agora`.
+
 - `<spectrum-bars>`, `<markdown-view>`, `<data-table>` e `<node-graph>`, vindos do `ultima-agora`, em `pt-BR` e `en`.
 - `base/`: classe comum (idioma, textos substituíveis, container).
 
