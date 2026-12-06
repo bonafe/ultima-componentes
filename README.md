@@ -4,8 +4,8 @@ Componentes Web reutilizáveis sobre o [UltimaJS](../ultima), sem build.
 
 ## Componentes
 
-Cada um tem `demo.html`, textos em `pt-BR` e `en` (propriedade `texts` para trocar; idioma pelo `lang` do
-ancestral) e adapta-se à largura da própria caixa. Vieram do `ultima-agora`.
+Cada um tem demonstração, textos em `pt-BR` e `en` quando tem texto próprio (propriedade `texts` para trocar;
+idioma pelo `lang` do ancestral) e adapta-se à largura da própria caixa.
 
 | Elemento | Entra | Sai | Função pura |
 |---|---|---|---|
@@ -13,6 +13,12 @@ ancestral) e adapta-se à largura da própria caixa. Vieram do `ultima-agora`.
 | `<markdown-view>` | `source` | – | `markdown-view/markdown.js`: `renderMarkdown` |
 | `<data-table>` | `table` | `row-select` | `data-table/csv.js`: `parseCsv` |
 | `<node-graph>` | `graph`, atributo `layout` | `node-select` | `node-graph/layout.js`: `layoutGraph` |
+
+| `<collapsible-panel>` | `heading`, `collapsed`, slots `actions` e `summary` | `collapse-change` | – |
+| `<synced-video>` | `clips`, `preview`, `sync(time, playing)` | `stop-request` | `synced-video/clips.js` |
+
+`camera-capture/camera.js` grava câmera e microfone (`openCamera`, `listCameras`, `videoDuration`); o app chama por
+ação da pessoa e entrega o fluxo ao `<synced-video>`. A demonstração dos dois está em `synced-video/demo.html`.
 
 Módulos para a tela que hospeda janelas (funções, com textos em `i18n/` e CSS a ligar onde forem usados):
 `float-window/` (`createFloatFrame`, `openPopout`, `openPip`), `window-bar/` (`buildCompactBar`, `buildSheet`) e

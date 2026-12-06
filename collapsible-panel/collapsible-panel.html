@@ -1,0 +1,7 @@
+<link rel="stylesheet" href="./collapsible-panel.css">
+<div id="bar">
+    <h2><button type="button" id="toggle" aria-controls="body" aria-expanded="true"><span id="chevron" aria-hidden="true"></span><span id="heading"></span></button></h2>
+    <div id="summary" hidden><slot name="summary"></slot></div>
+    <div id="actions"><slot name="actions"></slot></div>
+</div>
+<div id="body"><slot></slot></div>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>collapsible-panel + synced-video</title>
+<style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; margin: 1rem; display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; }
+    section { inline-size: min(100%, var(--w)); }
+    input[type=range] { inline-size: 100%; }
+    button { font: inherit; min-block-size: 2.5rem; }
+    /* Slotted content answers to the panel's box */
+    @container panel (max-width: 20rem) { .long { display: none; } }
+</style>
+</head>
+<body>
+<script type="module">
+import '../collapsible-panel/collapsible-panel.js';
+import './synced-video.js';
+
+// Invented clips, drawn here: nothing to download
+async function clip(color, text) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+    const g = canvas.getContext('2d');
+    const recorder = new MediaRecorder(canvas.captureStream(30));
+    const chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+    let frame = 0;
+    const timer = setInterval(() => {
+        g.fillStyle = color; g.fillRect(0, 0, 320, 180);
+        g.fillStyle = '#fff'; g.font = '32px system-ui'; g.fillText(`${text} ${(frame++ / 30).toFixed(1)}`, 40, 100);
+    }, 33);
+    recorder.start();
+    await new Promise(r => setTimeout(r, 1500));
+    await new Promise(r => { recorder.onstop = r; recorder.stop(); });
+    clearInterval(timer);
+    return URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType }));
+}
+
+const screens = [];
+for (const [width, collapsed] of [['40rem', false], ['18rem', false], ['40rem', true], ['18rem', true]]) {
+    const section = document.body.appendChild(document.createElement('section'));
+    section.style.setProperty('--w', width);
+    section.innerHTML = `<collapsible-panel heading="Vídeos">
+        <span slot="summary">2 vídeos</span>
+        <button slot="actions" type="button" aria-label="Gravar">● <span class="long">Gravar</span></button>
+        <synced-video></synced-video>
+    </collapsible-panel><input type="range" min="0" max="4" step="0.01" value="0.8" aria-label="instante">`;
+    section.firstElementChild.collapsed = collapsed;
+    const video = section.querySelector('synced-video');
+    section.querySelector('input').addEventListener('input', e => video.sync(Number(e.target.value), false));
+    screens.push(video);
+}
+
+const clips = [
+    { id: 'a', title: 'Primeiro', start: 0, duration: 1.4, created: '1', url: await clip('#245', 'A') },
+    { id: 'b', title: 'Segundo', start: 0.5, duration: 1.4, created: '2', url: await clip('#542', 'B') },
+];
+for (const video of screens) { video.clips = clips; video.sync(0.8, false); }
+</script>
+</body>
+</html>

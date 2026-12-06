@@ -1,0 +1,19 @@
+:host { display: block; container: panel / inline-size; }
+[hidden] { display: none !important; }
+#bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-block-size: 2.75rem; }
+h2 { margin: 0; font-size: 1.05rem; min-inline-size: 0; }
+#toggle { display: flex; align-items: center; gap: .4rem; max-inline-size: 100%; font: inherit; color: inherit; background: none; border: 0; padding: .25rem 0; cursor: pointer; min-block-size: 2.5rem; }
+#heading { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#chevron::before { content: '▾'; }
+#toggle[aria-expanded="false"] #chevron::before { content: '▸'; }
+#toggle:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+#summary { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; font-size: .9rem; }
+#actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-inline-start: auto; }
+#body { padding-block-start: .5rem; }
+/* Small box: no room for the summary; open, the actions take a line of their own */
+@container panel (max-width: 28rem) {
+    #summary { display: none; }
+    #toggle[aria-expanded="true"] { font-size: 1.05rem; }
+    h2:has([aria-expanded="true"]) ~ #actions { flex-basis: 100%; justify-content: flex-start; }
+}
+@media (pointer: coarse) { #toggle { min-block-size: 44px; } }

@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- `<collapsible-panel>`, `<synced-video>` e `camera-capture/`, vindos do `danca`.
+
 - `<transcript-view>`, `<chat-view>`, vídeo de pessoa, volume de quem fala e a própria câmera, vindos do `ultima-agora`.
 
 - Janela flutuante, janela separada/PiP, barra de janelas de celular e alvos de soltar, vindos do `ultima-agora`.

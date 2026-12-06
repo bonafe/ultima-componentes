@@ -16,6 +16,11 @@ import { createTile, paintTile } from '../video-tile/video-tile.js';
 import { levelOf } from '../audio-level/audio-levels.js';
 import { createSelfView } from '../self-view/self-view.js';
 
+import '../collapsible-panel/collapsible-panel.js';
+import '../synced-video/synced-video.js';
+import { clipToShow, correction } from '../synced-video/clips.js';
+import { videoConstraints } from '../camera-capture/camera.js';
+
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 const equal = (a, b) => { if (a !== b) throw new Error(`expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
@@ -97,13 +102,13 @@ test('server publishes the LAN origin and hides dot files', async () => {
 });
 
 // ---- shared components ----
-export const COMPONENTS = ['spectrum-bars', 'markdown-view', 'data-table', 'node-graph'];
+export const COMPONENTS = ['spectrum-bars', 'markdown-view', 'data-table', 'node-graph', 'synced-video'];
 
 async function make(tag, setup = () => {}, parent = document.getElementById('stage')) {
     const element = document.createElement(tag);
     setup(element);
     parent.append(element);
-    await element.whenReady();
+    await (element.whenReady?.() ?? element.whenLoaded());
     return element;
 }
 const until = async fn => { for (let i = 0; i < 200; i++) { if (fn()) return; await new Promise(r => setTimeout(r, 10)); } throw new Error('condition not met'); };
@@ -215,6 +220,52 @@ test('transcript and chat views: same keys in both languages, content never beco
     const chat = await make('chat-view', e => { e.source = { ...common, canWrite: false, lastRead: null, ready: Promise.resolve(), mentionsMe: () => false, markRead() {}, messages: [{ id: '1', seq: 1, author, body: '**oi**', createdAt }] }; });
     equal(chat.shadowRoot.querySelector('.body strong').textContent, 'oi');
     equal(chat.shadowRoot.querySelector('#composer').hidden, true);
+});
+
+const clipA = { id: 'a', title: 'A', start: 0, duration: 10, created: '1', url: 'data:,a' };
+const clipB = { id: 'b', title: 'B', start: 5, duration: 10, created: '2', url: 'data:,b' };
+
+test('collapsible panel: the bar stays, the body closes, only the person emits the change', async () => {
+    const panel = await make('collapsible-panel', e => { e.heading = 'Videos'; e.innerHTML = '<button slot="actions">Rec</button><p>body</p>'; });
+    await until(() => $(panel, '#heading')?.textContent === 'Videos');
+    let heardChange = null;
+    panel.addEventListener('collapse-change', e => { heardChange = e.detail.collapsed; });
+    panel.collapsed = true;
+    equal(heardChange, null);
+    equal($(panel, '#body').hidden, true);
+    equal($(panel, '#actions').getBoundingClientRect().height > 0, true);
+    $(panel, '#toggle').click();
+    equal(heardChange, false);
+    equal($(panel, '#toggle').getAttribute('aria-expanded'), 'true');
+});
+test('clips: overlap shows the newest or the chosen one; small drift is fixed by the rate', () => {
+    const at = (time, chosen) => clipToShow([clipA, clipB], time, chosen)?.id ?? '-';
+    equal([at(2), at(7), at(7, 'a'), at(12, 'a'), at(20)].join(''), 'abab-');
+    const c = (error, playing) => { const r = correction(error, playing); return `${r.seek}:${r.rate.toFixed(2)}`; };
+    equal([c(0.08, true), c(0.5, true), c(0.05, false)].join(' '), 'false:1.08 true:1.00 true:1.00');
+});
+test('synced video: keeps the same height with and without a clip, and offers the overlapped ones', async () => {
+    const video = await make('synced-video');
+    await until(() => $(video, '#empty')?.textContent);
+    const height = () => $(video, '#stage').getBoundingClientRect().height;
+    const empty = height();
+    video.clips = [clipA, clipB];
+    video.sync(2, false);
+    equal($(video, '#empty').hidden, true);
+    equal(height(), empty);
+    equal($(video, '#choices').children.length, 0);
+    video.sync(7, false);
+    equal($(video, '#choices').children.length, 2);
+    $(video, '#choices').children[0].click();
+    equal(video.current.id, 'a');
+    video.sync(30, false);
+    equal($(video, '#empty').hidden, false);
+    equal(height(), empty);
+});
+test('camera choice becomes the constraint asked for', () => {
+    equal(videoConstraints('').facingMode, undefined);
+    equal(videoConstraints('environment').facingMode.ideal, 'environment');
+    equal(videoConstraints('abc').deviceId.ideal, 'abc');
 });
 
 const lines = [];
