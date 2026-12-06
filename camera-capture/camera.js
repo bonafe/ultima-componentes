@@ -17,7 +17,8 @@ export async function listCameras() {
     return devices.filter(d => d.kind === 'videoinput' && d.deviceId && d.label).map(d => ({ id: d.deviceId, name: d.label }));
 }
 
-// Returns {stream, start(), stop() -> Blob or null}. `voice: false` turns off echo and noise processing, so that
+// Returns {stream, start(), stop({keep}) -> Blob or null, release()}. With `keep`, the camera stays on after stop(),
+// so that start() records another take without asking again. `voice: false` turns off echo and noise processing, so that
 // music in the room is kept in the sound track.
 export async function openCamera({ choice = '', voice = true, bitsPerSecond = 2_500_000 } = {}) {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -30,12 +31,14 @@ export async function openCamera({ choice = '', voice = true, bitsPerSecond = 2_
     const release = () => stream.getTracks().forEach(track => track.stop());
     return {
         stream,
-        start: () => new Promise(resolve => { recorder.onstart = resolve; recorder.start(); }),
-        stop: () => new Promise(resolve => {
-            if (recorder.state === 'inactive') { release(); resolve(null); return; }
-            recorder.onstop = () => { release(); resolve(new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || 'video/mp4' })); };
+        start: () => new Promise(resolve => { chunks.length = 0; recorder.onstart = resolve; recorder.start(); }),
+        stop: ({ keep = false } = {}) => new Promise(resolve => {
+            const done = blob => { if (!keep) release(); resolve(blob); };
+            if (recorder.state === 'inactive') { done(null); return; }
+            recorder.onstop = () => done(new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || 'video/mp4' }));
             recorder.stop();
         }),
+        release,
     };
 }
 

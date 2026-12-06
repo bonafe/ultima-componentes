@@ -19,7 +19,7 @@ import { createSelfView } from '../self-view/self-view.js';
 import '../collapsible-panel/collapsible-panel.js';
 import '../synced-video/synced-video.js';
 import { clipToShow, correction } from '../synced-video/clips.js';
-import { videoConstraints } from '../camera-capture/camera.js';
+import { videoConstraints, openCamera } from '../camera-capture/camera.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -266,6 +266,31 @@ test('camera choice becomes the constraint asked for', () => {
     equal(videoConstraints('').facingMode, undefined);
     equal(videoConstraints('environment').facingMode.ideal, 'environment');
     equal(videoConstraints('abc').deviceId.ideal, 'abc');
+});
+
+test('camera: with keep it stays on and records another take; without, it is released', async () => {
+    const original = { get: navigator.mediaDevices.getUserMedia, Recorder: window.MediaRecorder };
+    const track = { live: true, stop() { this.live = false; } };
+    let takes = 0;
+    navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [track] });
+    window.MediaRecorder = class {
+        state = 'inactive';
+        mimeType = 'video/test';
+        start() { this.state = 'recording'; this.take = ++takes; queueMicrotask(() => this.onstart()); }
+        stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob([`take${this.take}`]) }); queueMicrotask(() => this.onstop()); }
+    };
+    try {
+        const camera = await openCamera();
+        await camera.start();
+        equal(await (await camera.stop({ keep: true })).text(), 'take1');
+        equal(track.live, true);
+        await camera.start();
+        equal(await (await camera.stop()).text(), 'take2');
+        equal(track.live, false);
+    } finally {
+        navigator.mediaDevices.getUserMedia = original.get;
+        window.MediaRecorder = original.Recorder;
+    }
 });
 
 const lines = [];

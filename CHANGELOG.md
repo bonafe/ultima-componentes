@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- `camera-capture`: gravar várias tomadas sem desligar a câmera (`stop({ keep: true })`, `release()`).
+
 - `<collapsible-panel>`, `<synced-video>` e `camera-capture/`, vindos do `danca`.
 
 - `<transcript-view>`, `<chat-view>`, vídeo de pessoa, volume de quem fala e a própria câmera, vindos do `ultima-agora`.
